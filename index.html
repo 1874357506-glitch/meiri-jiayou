@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf3e8">
+<meta name="description" content="每日加油——记录习惯、照顾猫咪、持续成长。">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<title>每日加油</title>
+<style>
+:root{--bg:#f3f7f1;--card:#fff;--green:#477b52;--deep:#285c37;--pale:#e6f0e4;--ink:#26352a;--muted:#748176;--line:#e4ebe1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));}
+main{max-width:680px;margin:auto}.top{padding:25px 4px 16px}.eyebrow{color:var(--green);font-size:13px;font-weight:700;letter-spacing:1px}.top h1{font-size:29px;margin:5px 0}.date{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 4px 16px #294b2910}
+h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}.progress{height:9px;background:#edf2eb;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;background:linear-gradient(90deg,#8ab58b,#477b52);width:0}
+.row{display:flex;align-items:center;gap:10px}.row>*:first-child{flex:1}.pill{background:var(--pale);color:var(--deep);border-radius:30px;padding:5px 10px;font-size:12px}
+.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f3ef}.check:last-child{border:0}.check input{width:20px;height:20px;accent-color:var(--green)}
+input,textarea,button{font:inherit}input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fcfdfb;color:var(--ink);margin:5px 0}
+button{border:0;border-radius:11px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}button.secondary{background:var(--pale);color:var(--deep)}button.small{padding:7px 10px;font-size:13px}
+.add{display:flex;gap:8px}.add input{flex:1;min-width:0}.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cat{background:#f8faf7;border:1px solid var(--line);border-radius:14px;padding:12px}.cat strong{display:block;margin-bottom:8px}.cat input{font-size:13px}
+.task{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f0f3ef}.task:last-child{border:0}.task span{overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f7faf6;border-radius:12px;padding:12px;text-align:center}.stat b{font-size:22px;color:var(--deep);display:block}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:#f4f7f2;border-radius:8px;text-align:center;padding:8px 0;font-size:12px;color:var(--muted)}.day.done{background:#dcebd9;color:#285c37;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="eyebrow">A LITTLE BETTER EVERY DAY</div><h1>🌱 每日加油</h1><div class="date" id="today"></div></header>
+<section class="card">
+ <div class="row"><h2>今天的进度</h2><span class="pill" id="count">0 / 0 完成</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div><div class="muted" id="encourage">不用一下子改变很多，今天向前一点点就很好。</div>
+</section>
+<section class="card"><h2>☀️ 每日打卡</h2><div id="habits"></div>
+ <div class="add"><input id="habitInput" type="text" placeholder="添加一个每日习惯"><button onclick="addHabit()">添加</button></div>
+</section>
+<section class="card"><h2>🌙 作息提醒</h2><div class="row"><label>准备睡觉时间</label><input id="sleepTime" type="time" style="max-width:130px"></div><div class="row"><label>起床时间</label><input id="wakeTime" type="time" style="max-width:130px"></div><button class="secondary small" onclick="saveSchedule()">保存作息</button><p class="muted">需要允许浏览器通知。提醒依赖应用保持打开或浏览器后台运行，系统可能限制准时通知。</p><button class="small" onclick="enableNotifications()">开启通知权限</button></section>
+<section class="card"><h2>🐾 两只猫的日常</h2><div class="catgrid" id="cats"></div><p class="muted">可记录喂食、饮水、猫砂或其他照护事项。</p></section>
+<section class="card"><h2>🚀 成长任务</h2><div id="tasks"></div><div class="add"><input id="taskInput" type="text" placeholder="例如：练琴 15 分钟 / 学习 AI"><button onclick="addTask()">添加</button></div></section>
+<section class="card"><h2>📅 最近 30 天</h2><div class="stats"><div class="stat"><b id="streak">0</b><span class="muted">今日完成</span></div><div class="stat"><b id="total">0</b><span class="muted">打卡次数</span></div><div class="stat"><b id="active">0</b><span class="muted">活跃天数</span></div></div><div class="days" id="calendar" style="margin-top:14px"></div></section>
+<section class="card"><h2>💾 数据备份</h2><div class="row"><button class="secondary" onclick="exportData()">导出备份</button><label class="muted">恢复备份<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="muted">数据默认保存在当前浏览器。清除浏览器数据或更换设备前，请先导出备份。</p></section>
+<footer>慢慢来，持续做。你已经在路上了 🌿</footer>
+</main>
+<script>
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const defaults={habits:['按时起床','完成当天重要工作','睡前减少刷手机','阅读或学习 15 分钟'],cats:[{name:'猫咪一',note:'喂食 / 饮水 / 猫砂'},{name:'猫咪二',note:'喂食 / 饮水 / 猫砂'}],tasks:['学习 AI 15 分钟','练习钢琴 15 分钟','阅读 10 页'],checks:{},catNotes:{},schedule:{sleep:'23:30',wake:'07:00'}};
+let data;try{data=JSON.parse(localStorage.getItem('meiri-jiayou-data'))||structuredClone(defaults)}catch(e){data=JSON.parse(JSON.stringify(defaults))}
+function save(){localStorage.setItem('meiri-jiayou-data',JSON.stringify(data));render()}
+function render(){
+ const d=today();document.getElementById('today').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+ let checks=data.checks[d]||{};let done=data.habits.filter((_,i)=>checks['h'+i]).length;
+ document.getElementById('count').textContent=`${done} / ${data.habits.length} 完成`;document.getElementById('bar').style.width=(data.habits.length?done/data.habits.length*100:0)+'%';
+ document.getElementById('encourage').textContent=done===data.habits.length&&done?'今天的目标完成啦，做得很好！':'每完成一项，都是在给未来的自己加油。';
+ document.getElementById('habits').innerHTML=data.habits.map((h,i)=>`<label class="check"><input type="checkbox" ${checks['h'+i]?'checked':''} onchange="toggle('h${i}',this.checked)"><span>${esc(h)}</span></label>`).join('');
+ document.getElementById('cats').innerHTML=data.cats.map((c,i)=>`<div class="cat"><strong>🐈 ${esc(c.name)}</strong><input value="${esc(c.note||'')}" onchange="data.cats[${i}].note=this.value;persist()"><div class="muted">今日照护备注</div><textarea rows="2" placeholder="记录今天的情况" onchange="data.catNotes[${i+'_'+d}]=this.value;persist()">${esc(data.catNotes[i+'_'+d]||'')}</textarea></div>`).join('');
+ document.getElementById('tasks').innerHTML=data.tasks.map((t,i)=>`<div class="task"><span>✨ ${esc(t)}</span><button class="secondary small" onclick="removeTask(${i})">删除</button></div>`).join('');
+ document.getElementById('sleepTime').value=data.schedule.sleep;document.getElementById('wakeTime').value=data.schedule.wake;
+ const dates=Array.from({length:30},(_,i)=>{let x=new Date();x.setDate(x.getDate()-(29-i));return x.toLocaleDateString('sv-SE')});
+ let active=dates.filter(x=>Object.values(data.checks[x]||{}).some(Boolean)).length;
+ let total=dates.reduce((n,x)=>n+Object.values(data.checks[x]||{}).filter(Boolean).length,0);
+ document.getElementById('streak').textContent=done;document.getElementById('total').textContent=total;document.getElementById('active').textContent=active;
+ document.getElementById('calendar').innerHTML=dates.map(x=>`<div class="day ${Object.values(data.checks[x]||{}).some(Boolean)?'done':''}" title="${x}">${Number(x.slice(-2))}</div>`).join('');
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function persist(){localStorage.setItem('meiri-jiayou-data',JSON.stringify(data))}
+function toggle(k,v){let d=today();data.checks[d]=data.checks[d]||{};data.checks[d][k]=v;save()}
+function addHabit(){let v=document.getElementById('habitInput').value.trim();if(v){data.habits.push(v);document.getElementById('habitInput').value='';save()}}
+function addTask(){let v=document.getElementById('taskInput').value.trim();if(v){data.tasks.push(v);document.getElementById('taskInput').value='';save()}}
+function removeTask(i){data.tasks.splice(i,1);save()}
+function saveSchedule(){data.schedule={sleep:document.getElementById('sleepTime').value,wake:document.getElementById('wakeTime').value};persist();alert('作息时间已保存')}
+async function enableNotifications(){if(!('Notification'in window)){alert('当前浏览器不支持通知');return}let p=await Notification.requestPermission();alert(p==='granted'?'通知权限已开启。请保持应用在后台运行以便检查提醒。':'未获得通知权限')}
+function checkReminder(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),hm=now.toTimeString().slice(0,5),key=today()+'_'+hm;if((hm===data.schedule.sleep||hm===data.schedule.wake)&&localStorage.getItem('reminder_'+key)!=='1'){new Notification('每日加油',{body:hm===data.schedule.sleep?'到准备休息的时间啦，放下手机，慢慢收尾。':'早上好，祝你今天顺利！'});localStorage.setItem('reminder_'+key,'1')}}
+function exportData(){let a=document.createElement('a'),b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='每日加油备份.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);save();alert('备份恢复成功')}catch(_){alert('文件格式不正确')}};r.readAsText(f)}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();setInterval(checkReminder,30000);
+</script>
+</body></html>
