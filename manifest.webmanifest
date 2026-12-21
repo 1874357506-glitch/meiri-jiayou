@@ -4,9 +4,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f8f2",
-  "theme_color": "#f4f8f2",
-  "description": "把生活拆成小小的行动，每天进步一点点。",
+  "background_color": "#f3f7f1",
+  "theme_color": "#eaf3e8",
+  "description": "记录习惯、照顾猫咪、持续成长。",
   "icons": [
     {
       "src": "./icon-192.png",
